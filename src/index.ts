@@ -16,7 +16,7 @@ export default {
 					"Content-Type": "application/json",
 				},
   				body: JSON.stringify({
-					chat_id: "@splashcc",
+					chat_id: env.TELEGRAM_CHAT_ID,
 					text: `${name} (${email})\n${message}`,
 				})
 			}).catch(e => e);

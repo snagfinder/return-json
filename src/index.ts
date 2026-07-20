@@ -1,9 +1,39 @@
 export default {
-	async fetch(request): Promise<Response> {
-		const data = {
-			hello: "world",
-		};
+	async fetch(request: Request, env, ctx): Promise<Response> {
+		const url = new URL(request.url);
+		const path = url.pathname;
 
-		return Response.json(data);
+		if (path === "/contact" && request.method === "POST") {
+			const formData = await request.formData();
+			const name = formData.get("name");
+			const email = formData.get("email");
+			const message = formData.get("message");
+
+			const botResponse = await globalThis.fetch({
+				url: `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getMe`,
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+  				body: JSON.stringify({
+					chat_id: "@splashcc",
+					text: `${name} (${email})\n${message}`,
+				})
+			}).catch(e => e);
+
+			if (botResponse instanceof Error) {
+				return Response.json({
+					error: botResponse.message,
+				});
+			}
+
+			return Response.json({
+				ok: true
+			});
+		}
+
+		return Response.json({
+			error: "Invalid request."
+		});
 	},
 } satisfies ExportedHandler;

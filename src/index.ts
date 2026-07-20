@@ -1,5 +1,10 @@
 export default {
-	async fetch(request: Request, env, ctx): Promise<Response> {
+	async fetch(request, env, ctx): Promise<Response> {
+
+		return Response.json({
+			request
+		});
+
 		const url = new URL(request.url);
 		const path = url.pathname;
 
